@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>NEXUS LAB</title>
+<style>
+:root{--bg:#0a0d12;--pn:#10151d;--ln:#243044;--tx:#cfd8e3;--cy:#2ad4e6;--gr:#3ddc84;--rd:#ff5370;--yl:#e5c34a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 ui-monospace,Menlo,Consolas,"Courier New",monospace}
+[dir=rtl] body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+.top{display:flex;align-items:center;gap:6px;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top));background:#0d1219;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+.logo{color:var(--cy);font-weight:700;white-space:nowrap}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav button,.btn,label.btn{background:#16202e;color:var(--tx);border:1px solid var(--ln);padding:4px 10px;font:inherit;cursor:pointer;white-space:nowrap;border-radius:2px}
+nav button.on{background:#1f4e8c;color:#fff;border-color:#2f6fd6}
+.btn:hover,nav button:hover{border-color:var(--cy)}
+#net{font-size:11px;padding:2px 6px;border:1px solid var(--ln)}
+#net.on{color:var(--gr)}#net.off{color:var(--rd)}
+main{padding-bottom:env(safe-area-inset-bottom)}
+.tab{display:none}.tab.on{display:block}
+.g{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media(min-width:900px){.g{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.pn{border:1px solid var(--ln);background:var(--pn);margin:5px;min-width:0}
+.pn>h3{margin:0;padding:2px 8px;font-size:12px;font-weight:400;background:linear-gradient(#1f4e8c,#173a6b);color:#dbe8ff}
+.pb{padding:8px;overflow:auto;max-height:70vh}
+.tb{display:flex;flex-wrap:wrap;gap:6px;padding:6px;align-items:center}
+input,textarea,select{background:#0a0e14;color:var(--tx);border:1px solid var(--ln);padding:5px 7px;font:inherit;border-radius:2px;max-width:100%}
+textarea{width:100%;min-height:90px;direction:ltr;unicode-bidi:plaintext}
+input[type=file]{display:none}
+#hex{font-size:10.5px;direction:ltr;overflow-x:auto}
+.r{white-space:nowrap;line-height:17px}
+.r i{color:#6b7a90;font-style:normal;margin-right:8px}
+.r b{display:inline-block;width:2.3ch;text-align:center;font-weight:400;color:#fff;cursor:pointer}
+.r em{font-style:normal;margin-left:10px}
+.r em b{width:1ch}
+.z{background:#1b2230;color:#4a566a!important}.p{background:#1d6272}.c{background:#7a5a1f}.h{background:#2f7a35}.f{background:#a83a4a}
+.s{outline:2px solid #fff;background:#2f6fd6!important}
+.ins{width:100%;border-collapse:collapse;direction:ltr}
+.ins td{border-bottom:1px solid #1a2433;padding:2px 6px;word-break:break-all}
+.ins td:first-child{color:#8aa4c8;width:40%}
+.hh{background:#00a800;color:#000;padding:1px 6px;margin:6px 0 2px}
+.ht{direction:ltr;white-space:pre-wrap;word-break:break-all}
+.ht .l{color:var(--cy)}.ht .g1{color:var(--gr)}.ht .y{color:var(--yl)}.ht .rr{color:var(--rd)}
+canvas{width:100%;height:130px;background:#0a0e14;display:block}
+.stat{padding:2px 8px;font-size:11px;color:#8aa4c8;border-top:1px solid var(--ln);direction:ltr}
+.out{white-space:pre-wrap;word-break:break-all;direction:ltr;unicode-bidi:plaintext;min-height:60px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tag{padding:0 6px;border-radius:2px;color:#000}.ok{background:var(--gr)}.wn{background:var(--yl)}.no{background:var(--rd)}
+small{color:#8aa4c8}
+</style>
+</head>
+<body>
+<div class="top">
+ <span class="logo">&#9635; NEXUS LAB</span>
+ <nav id="nav"></nav>
+ <span id="net"></span>
+ <button class="btn" id="lang">EN / ع</button>
+</div>
+<main>
+
+<section class="tab" id="file">
+ <div class="tb">
+  <label class="btn"><span data-t="open"></span><input type="file" id="f"></label>
+  <input id="go" size="8" placeholder="0x0" dir="ltr">
+  <button class="btn" id="goB" data-t="go"></button>
+  <button class="btn" id="pv">&laquo;</button><button class="btn" id="nx">&raquo;</button>
+  <label><input type="checkbox" id="le" checked style="display:inline"> Little endian</label>
+ </div>
+ <div class="g">
+  <div>
+   <div class="pn"><h3 data-t="hexed"></h3><div class="pb" id="hex"><small data-t="none"></small></div><div class="stat" id="st"></div></div>
+   <div class="pn"><h3 data-t="strs"></h3><div class="pb out" id="strs"></div></div>
+  </div>
+  <div>
+   <div class="pn"><h3 data-t="insp"></h3><div class="pb"><table class="ins" id="insp"></table></div></div>
+   <div class="pn"><h3 data-t="info"></h3><div class="pb ht" id="info"></div></div>
+   <div class="pn"><h3 data-t="ent"></h3><canvas id="cv" width="600" height="260"></canvas></div>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="apk">
+ <div class="tb"><label class="btn"><span data-t="openapk"></span><input type="file" id="fa" accept=".apk,.zip,.jar,.aab"></label></div>
+ <div class="g">
+  <div class="pn"><h3 data-t="perms"></h3><div class="pb out" id="ap"></div></div>
+  <div class="pn"><h3 data-t="pkg"></h3><div class="pb out" id="ak"></div></div>
+ </div>
+</section>
+
+<section class="tab" id="crypto">
+ <div class="pn"><h3>AES-256-GCM / Hash / Encode</h3><div class="pb">
+  <textarea id="ci" data-p="ph_in"></textarea>
+  <div class="row"><input type="password" id="cp" data-p="pw" autocomplete="off"><span id="pws"></span></div>
+  <div class="row">
+   <button class="btn" data-a="enc" data-t="encT"></button><button class="btn" data-a="dec" data-t="decT"></button>
+   <button class="btn" data-a="sha256">SHA-256</button><button class="btn" data-a="sha1">SHA-1</button><button class="btn" data-a="md5">MD5</button>
+   <button class="btn" data-a="b64e">Base64 &rarr;</button><button class="btn" data-a="b64d">&larr; Base64</button>
+   <button class="btn" data-a="hexe">Hex &rarr;</button><button class="btn" data-a="hexd">&larr; Hex</button>
+   <button class="btn" data-a="urle">URL &rarr;</button><button class="btn" data-a="urld">&larr; URL</button>
+   <button class="btn" data-a="key" data-t="genkey"></button>
+  </div>
+  <div class="row">
+   <label class="btn"><span data-t="encF"></span><input type="file" id="fe"></label>
+   <label class="btn"><span data-t="decF"></span><input type="file" id="fd"></label>
+  </div>
+  <div class="pn"><h3 data-t="out"></h3><div class="pb out" id="co"></div></div>
+ </div></div>
+</section>
+
+<section class="tab" id="dev">
+ <div class="pn"><h3>JSON / JWT / Regex</h3><div class="pb">
+  <textarea id="di" data-p="ph_in"></textarea>
+  <div class="row">
+   <button class="btn" data-d="jf">JSON format</button><button class="btn" data-d="jm">JSON minify</button><button class="btn" data-d="jwt">JWT</button>
+   <input id="rx" data-p="rxp" dir="ltr"><input id="rf" value="g" size="3" dir="ltr"><button class="btn" data-d="rg">Regex</button>
+  </div>
+  <div class="pn"><h3 data-t="out"></h3><div class="pb out" id="do"></div></div>
+ </div></div>
+</section>
+
+<section class="tab" id="net2">
+ <div class="pn"><h3>DNS (DoH) / Connection</h3><div class="pb">
+  <div class="row"><input id="dn" value="example.com" dir="ltr"><select id="dt"><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option></select><button class="btn" id="dq" data-t="lookup"></button></div>
+  <div class="out" id="no"></div>
+  <p><small data-t="netlim"></small></p>
+ </div></div>
+</section>
+
+<section class="tab" id="road">
+ <div class="pn"><h3 data-t="status"></h3><div class="pb out" id="rd"></div></div>
+</section>
+
+</main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const T={en:{
+file:"File Lab",apk:"APK Lab",crypto:"Crypto Lab",dev:"Dev Lab",net2:"Network",road:"Status",
+open:"Open file",go:"Go",hexed:"Hex editor",insp:"Data Inspector",info:"Information",ent:"Entropy",strs:"Strings",none:"No file loaded",big:"File too large (max 100MB)",
+sig:"Signature",size:"Size",unk:"Unknown",online:"ONLINE",offline:"OFFLINE",openapk:"Open APK / ZIP",perms:"Permissions",pkg:"Package contents",
+ph_in:"Input text...",pw:"Password",encT:"AES-GCM Encrypt",decT:"AES-GCM Decrypt",genkey:"Random key (256-bit)",encF:"Encrypt file",decF:"Decrypt file",out:"Output",
+weak:"Weak",mid:"Medium",strong:"Strong",bad:"Error",wrongpw:"Decryption failed: wrong password or modified data",needpw:"Enter a password first",
+rxp:"Regex pattern",lookup:"Lookup",netlim:"Browsers cannot do ping, traceroute, port scans or read other sites' headers. DNS lookup uses Cloudflare DNS-over-HTTPS and needs internet.",
+status:"Project status",dang:"dangerous",signed:"APK Signing Block (v2/v3) present",nosign:"No v2/v3 signing block found",dexs:"DEX files",sigf:"META-INF signature files",
+notapk:"Not a valid ZIP/APK",noman:"AndroidManifest.xml not found",files:"Entries",warnv:"Note: signature presence only, the certificate is NOT cryptographically verified.",
+rd:"DONE (tested):\n- File Lab: hex viewer, data inspector, entropy graph, signatures, strings, MD5/SHA-1/SHA-256\n- APK Lab: ZIP/APK listing, permissions, DEX, signing block detection\n- Crypto Lab: AES-256-GCM (PBKDF2), files, Base64/Hex/URL, hashes, password strength\n- Dev Lab: JSON, JWT decode, Regex\n- Network Lab: DNS over HTTPS, online indicator\n- Arabic RTL / English LTR, PWA offline\n\nNOT DONE YET:\n- Cyber Lab (headers/TLS need a backend server; browsers block it)\n- Forensics Lab (cases, EXIF, PDF report)\n- AI Lab\n- File compare, 7Z inspection\n- Android APK project (Capacitor)"},
+ar:{
+file:"مختبر الملفات",apk:"مختبر APK",crypto:"مختبر التشفير",dev:"مختبر المطور",net2:"الشبكة",road:"الحالة",
+open:"فتح ملف",go:"اذهب",hexed:"محرر Hex",insp:"فاحص البيانات",info:"معلومات",ent:"الإنتروبيا",strs:"النصوص",none:"لم يتم تحميل ملف",big:"الملف كبير جداً (الحد 100MB)",
+sig:"التوقيع",size:"الحجم",unk:"غير معروف",online:"متصل",offline:"غير متصل",openapk:"فتح APK / ZIP",perms:"الصلاحيات",pkg:"محتويات الحزمة",
+ph_in:"اكتب النص هنا...",pw:"كلمة السر",encT:"تشفير AES-GCM",decT:"فك تشفير AES-GCM",genkey:"مفتاح عشوائي (256 بت)",encF:"تشفير ملف",decF:"فك تشفير ملف",out:"النتيجة",
+weak:"ضعيفة",mid:"متوسطة",strong:"قوية",bad:"خطأ",wrongpw:"فشل فك التشفير: كلمة السر غلط أو البيانات معدلة",needpw:"اكتب كلمة سر أولاً",
+rxp:"نمط Regex",lookup:"بحث",netlim:"المتصفح ما يقدر يسوي ping أو traceroute أو فحص منافذ أو يقرأ headers مواقع ثانية. بحث DNS يستخدم Cloudflare DNS-over-HTTPS ويحتاج انترنت.",
+status:"حالة المشروع",dang:"خطيرة",signed:"يوجد APK Signing Block (v2/v3)",nosign:"لا يوجد توقيع v2/v3",dexs:"ملفات DEX",sigf:"ملفات التوقيع META-INF",
+notapk:"ليس ملف ZIP/APK صالح",noman:"AndroidManifest.xml غير موجود",files:"العناصر",warnv:"ملاحظة: يفحص وجود التوقيع فقط، الشهادة ما تتحقق تشفيرياً.",
+rd:"المنجز (مختبر):\n- مختبر الملفات: عارض Hex، فاحص بيانات، رسم إنتروبيا، توقيعات، نصوص، MD5/SHA-1/SHA-256\n- مختبر APK: عرض محتويات ZIP/APK، الصلاحيات، DEX، كشف التوقيع\n- مختبر التشفير: AES-256-GCM، ملفات، Base64/Hex/URL، هاشات، قوة كلمة السر\n- مختبر المطور: JSON، فك JWT، Regex\n- الشبكة: DNS عبر HTTPS، مؤشر الاتصال\n- عربي RTL / انكليزي LTR، PWA يعمل بدون انترنت\n\nغير منجز بعد:\n- مختبر Cyber (الـ headers و TLS تحتاج سيرفر والمتصفح يمنعها)\n- مختبر الأدلة الجنائية (قضايا، EXIF، تقرير PDF)\n- مختبر AI\n- مقارنة الملفات وفحص 7Z\n- مشروع Android APK (Capacitor)"}};
+let lang="en";
+try{lang=localStorage.getItem("nl")||(navigator.language||"").startsWith("ar")?"ar":"en";const s=localStorage.getItem("nl");if(s)lang=s}catch(e){}
+const tt=k=>T[lang][k]||k;
+function setLang(l){lang=l;try{localStorage.setItem("nl",l)}catch(e){}
+ document.documentElement.lang=l;document.documentElement.dir=l=="ar"?"rtl":"ltr";
+ $$("[data-t]").forEach(e=>e.textContent=tt(e.dataset.t));$$("[data-p]").forEach(e=>e.placeholder=tt(e.dataset.p));
+ $$("#nav button").forEach(b=>b.textContent=tt(b.dataset.k));$("#rd").textContent=tt("rd");netSt();if(D)info();}
+const tabs=["file","apk","crypto","dev","net2","road"];
+tabs.forEach(k=>{const b=document.createElement("button");b.dataset.k=k;b.onclick=()=>show(k);$("#nav").append(b)});
+function show(k){$$(".tab").forEach(t=>t.classList.toggle("on",t.id==k));$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));try{history.replaceState(null,"","#"+k)}catch(e){}}
+function netSt(){const n=$("#net"),o=navigator.onLine;n.className=o?"on":"off";n.textContent="\u25CF "+tt(o?"online":"offline")}
+addEventListener("online",netSt);addEventListener("offline",netSt);
+
+/* ---------- core helpers ---------- */
+function md5(u){const K=[],S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+ for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+ const n=u.length,l=((n+8>>6)+1)*16,w=new Uint32Array(l);
+ for(let i=0;i<n;i++)w[i>>2]|=u[i]<<(i%4*8);
+ w[n>>2]|=0x80<<(n%4*8);w[l-2]=(n*8)>>>0;w[l-1]=Math.floor(n/536870912);
+ let a=0x67452301,b=0xefcdab89|0,c=0x98badcfe|0,d=0x10325476;
+ for(let o=0;o<l;o+=16){let A=a,B=b,C=c,D=d;
+  for(let i=0;i<64;i++){let f,g;
+   if(i<16){f=(B&C)|(~B&D);g=i}else if(i<32){f=(D&B)|(~D&C);g=(5*i+1)%16}
+   else if(i<48){f=B^C^D;g=(3*i+5)%16}else{f=C^(B|~D);g=7*i%16}
+   const t=D;D=C;C=B;const x=(A+f+K[i]+w[o+g])|0,s=S[(i>>4)*4+(i%4)];
+   B=(B+((x<<s)|(x>>>(32-s))))|0;A=t}
+  a=(a+A)|0;b=(b+B)|0;c=(c+C)|0;d=(d+D)|0}
+ return[a,b,c,d].map(v=>{let s="";for(let i=0;i<4;i++)s+=((v>>>(i*8))&255).toString(16).padStart(2,"0");return s}).join("")}
+const hx=u=>[...u].map(b=>b.toString(16).padStart(2,"0")).join("");
+async function dg(alg,u){return hx(new Uint8Array(await crypto.subtle.digest(alg,u)))}
+function b64(u){let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function unb64(s){const r=atob(s.replace(/\s/g,""));const u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
+function entropy(u,a,b){const c=new Uint32Array(256);for(let i=a;i<b;i++)c[u[i]]++;const n=b-a;let e=0;if(!n)return 0;for(let i=0;i<256;i++)if(c[i]){const p=c[i]/n;e-=p*Math.log2(p)}return e}
+const SIGS=[["4D5A","PE / Windows EXE, DLL"],["7F454C46","ELF executable"],["504B0304","ZIP (APK, JAR, DOCX, XLSX)"],["25504446","PDF"],["89504E470D0A1A0A","PNG image"],["FFD8FF","JPEG image"],["47494638","GIF image"],["377ABCAF271C","7-Zip"],["526172211A07","RAR"],["1F8B","GZIP"],["53514C69746520666F726D6174","SQLite"],["6465780A","Android DEX"],["CAFEBABE","Java class"],["424D","BMP image"],["52494646","RIFF (WAV/AVI/WEBP)"],["494433","MP3 (ID3)"],["3C3F786D6C","XML"],["D0CF11E0A1B11AE1","MS Office (old)"]];
+function sigOf(u){for(const[h,n]of SIGS){const b=h.match(/../g).map(x=>parseInt(x,16));if(b.every((v,i)=>u[i]===v))return n}return null}
+
+/* ---------- File Lab ---------- */
+let D=null,off=0,sel=0,fname="",hashes={},ent=0,PG=2048;
+const cls=b=>b==0?"z":b==255?"f":b<32||b==127?"c":b<127?"p":"h";
+function render(){if(!D)return;const end=Math.min(D.length,off+PG);let h="";
+ for(let r=off;r<end;r+=16){let a="";h+=`<div class="r"><i>${r.toString(16).padStart(8,"0")}</i>`;
+  for(let i=r;i<r+16;i++){if(i<end){const b=D[i];h+=`<b class="${cls(b)}${i==sel?" s":""}" data-o="${i}">${b.toString(16).padStart(2,"0").toUpperCase()}</b>`;a+=`<b class="${cls(b)}" data-o="${i}">${b>31&&b<127?esc(String.fromCharCode(b)):"."}</b>`}else{h+="<b></b>";a+="<b></b>"}}
+  h+=`<em>${a}</em></div>`}
+ $("#hex").innerHTML=h;st();insp()}
+function st(){$("#st").textContent=`Range ${off.toString(16).padStart(6,"0")}..${(Math.min(D.length,off+PG)-1).toString(16)}   Selection ${sel.toString(16).padStart(6,"0")}  (1 byte)   ${D.length} B`}
+function insp(){const dv=new DataView(D.buffer,D.byteOffset,D.length),le=$("#le").checked,i=sel,n=D.length-i,R=[];
+ const add=(k,f,m)=>R.push([k,n>=m?(()=>{try{return f()}catch(e){return"—"}})():"—"]);
+ add("Binary (8 bit)",()=>D[i].toString(2).padStart(8,"0"),1);add("uint8_t",()=>D[i],1);add("int8_t",()=>dv.getInt8(i),1);
+ add("uint16_t",()=>dv.getUint16(i,le),2);add("int16_t",()=>dv.getInt16(i,le),2);
+ add("uint32_t",()=>dv.getUint32(i,le),4);add("int32_t",()=>dv.getInt32(i,le),4);
+ add("uint64_t",()=>dv.getBigUint64(i,le),8);add("int64_t",()=>dv.getBigInt64(i,le),8);
+ add("float (32 bit)",()=>dv.getFloat32(i,le),4);add("double (64 bit)",()=>dv.getFloat64(i,le),8);
+ add("ASCII",()=>{const b=D[i];return b>31&&b<127?"'"+String.fromCharCode(b)+"'":"'.'"},1);
+ add("UTF-8 string",()=>JSON.stringify(new TextDecoder().decode(D.subarray(i,i+Math.min(n,16)))),1);
+ $("#insp").innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("")}
+const bar=(v,m,w=22,c="g1")=>{const k=Math.round(Math.max(0,Math.min(1,v/m))*w);return`[<span class="${c}">${"|".repeat(k)}</span>${" ".repeat(w-k)}]`};
+function info(){if(!D)return;const sg=sigOf(D);let z=0,p=0;const lim=Math.min(D.length,4e6);for(let i=0;i<lim;i++){const b=D[i];if(!b)z++;else if(b>31&&b<127)p++}
+ $("#info").innerHTML=`<span class="l">${esc(fname)}</span>\n${tt("size")}: <span class="y">${D.length}</span> B\n${tt("sig")}: <span class="g1">${esc(sg||tt("unk"))}</span>\n\nEnt${bar(ent,8,20,ent>7.2?"rr":"g1")} ${ent.toFixed(3)}/8\nTxt${bar(p,lim,20)} ${(100*p/lim).toFixed(1)}%\nNul${bar(z,lim,20,"y")} ${(100*z/lim).toFixed(1)}%\n\n<div class="hh">HASH</div>MD5    ${hashes.md5||"..."}\nSHA-1  ${hashes.sha1||"..."}\nSHA256 ${hashes.sha256||"..."}`}
+function graph(){const cv=$("#cv"),x=cv.getContext("2d"),W=cv.width,H=cv.height;x.fillStyle="#0a0e14";x.fillRect(0,0,W,H);
+ const bs=Math.max(256,Math.ceil(D.length/600)),n=Math.ceil(D.length/bs);x.strokeStyle="#1c2636";x.lineWidth=1;
+ for(let g=0;g<=4;g++){const y=H-g*H/4;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
+ x.strokeStyle="#5b8def";x.lineWidth=2;x.beginPath();
+ for(let k=0;k<n;k++){const e=entropy(D,k*bs,Math.min(D.length,(k+1)*bs)),px=n>1?k*W/(n-1):0,py=H-e/8*(H-4)-2;k?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
+function strings(){let o=[],s="";const lim=Math.min(D.length,5e6);for(let i=0;i<=lim&&o.length<300;i++){const b=D[i];if(b>31&&b<127)s+=String.fromCharCode(b);else{if(s.length>=6)o.push(i.toString(16).padStart(8,"0")+"  "+s);s=""}}
+ $("#strs").textContent=o.join("\n")}
+async function loadFile(f){if(f.size>100e6){alert(tt("big"));return null}return new Uint8Array(await f.arrayBuffer())}
+$("#f").onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=await loadFile(f);if(!u)return;
+ D=u;fname=f.name;off=0;sel=0;hashes={};ent=entropy(D,0,D.length);render();graph();strings();info();
+ hashes.md5=md5(D);info();hashes.sha1=await dg("SHA-1",D);hashes.sha256=await dg("SHA-256",D);info()};
+$("#hex").onclick=e=>{const o=e.target.dataset&&e.target.dataset.o;if(o==null)return;sel=+o;render()};
+const jump=n=>{if(!D)return;off=Math.max(0,Math.min(D.length-1,n))&~15;sel=Math.min(D.length-1,Math.max(0,n));render()};
+$("#goB").onclick=()=>{const v=$("#go").value.trim(),n=v.startsWith("0x")?parseInt(v,16):parseInt(v,10);if(!isNaN(n))jump(n)};
+$("#pv").onclick=()=>D&&jump(off-PG);$("#nx").onclick=()=>D&&off+PG<D.length&&jump(off+PG);$("#le").onchange=()=>D&&insp();
+
+/* ---------- APK Lab ---------- */
+const DANGER=["READ_SMS","SEND_SMS","RECEIVE_SMS","RECORD_AUDIO","CAMERA","ACCESS_FINE_LOCATION","READ_CONTACTS","READ_CALL_LOG","CALL_PHONE","SYSTEM_ALERT_WINDOW","REQUEST_INSTALL_PACKAGES","BIND_ACCESSIBILITY_SERVICE","MANAGE_EXTERNAL_STORAGE","READ_EXTERNAL_STORAGE","WRITE_EXTERNAL_STORAGE","BIND_DEVICE_ADMIN"];
+async function parseApk(u){const dv=new DataView(u.buffer,u.byteOffset,u.length);let e=-1;
+ for(let i=u.length-22;i>=Math.max(0,u.length-65558);i--)if(dv.getUint32(i,true)==0x06054b50){e=i;break}
+ if(e<0)throw new Error("notzip");
+ const n=dv.getUint16(e+10,true),cd=dv.getUint32(e+16,true),ents=[];let p=cd;
+ for(let k=0;k<n;k++){if(p+46>u.length||dv.getUint32(p,true)!=0x02014b50)break;
+  const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),us=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  ents.push({name:new TextDecoder().decode(u.subarray(p+46,p+46+nl)),m,cs,us,lo});p+=46+nl+el+cl}
+ const man=ents.find(x=>x.name=="AndroidManifest.xml");let txt="";
+ if(man&&man.us<20e6){const l=man.lo,s=l+30+dv.getUint16(l+26,true)+dv.getUint16(l+28,true),d=u.subarray(s,s+man.cs);let mb=null;
+  if(man.m==0)mb=d;else if(man.m==8)mb=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  if(mb)for(const b of mb)txt+=b==0?"":(b>31&&b<127?String.fromCharCode(b):"|")}
+ const perms=[...new Set(txt.match(/(?:android|com\.[a-z0-9.]+)\.permission\.[A-Z0-9_]+/g)||[])];
+ const sb=cd>=16&&new TextDecoder().decode(u.subarray(cd-16,cd))=="APK Sig Block 42";
+ return{ents,hasMan:!!man,perms,sb,dex:ents.filter(x=>/^classes\d*\.dex$/.test(x.name)),meta:ents.filter(x=>/^META-INF\/.+\.(RSA|DSA|EC|SF|MF)$/.test(x.name))}}
+$("#fa").onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=await loadFile(f);if(!u)return;
+ try{const r=await parseApk(u);
+  $("#ap").innerHTML=(r.hasMan?"":`<span class="tag wn">${tt("noman")}</span>\n`)+(r.perms.map(p=>{const d=DANGER.includes(p.split(".").pop());return`<span class="tag ${d?"no":"ok"}">${d?tt("dang"):"OK"}</span> ${esc(p)}`}).join("\n")||"—");
+  $("#ak").innerHTML=`${tt("size")}: ${u.length} B | ${tt("files")}: ${r.ents.length}\nMD5 ${md5(u)}\nSHA-256 ${await dg("SHA-256",u)}\n\n<span class="tag ${r.sb?"ok":"wn"}">${tt(r.sb?"signed":"nosign")}</span>\n<small>${tt("warnv")}</small>\n\n${tt("dexs")}: ${r.dex.map(x=>esc(x.name)+" ("+x.us+" B)").join(", ")||"—"}\n${tt("sigf")}: ${r.meta.map(x=>esc(x.name)).join(", ")||"—"}\n\n`+r.ents.slice(0,300).map(x=>esc(x.name)+"  "+x.us).join("\n")}
+ catch(err){$("#ap").innerHTML=`<span class="tag no">${tt("notapk")}</span>`;$("#ak").textContent=""}};
+
+/* ---------- Crypto Lab ---------- */
+async function dkey(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function enc(u,pw){const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await dkey(pw,s),u)),o=new Uint8Array(28+ct.length);o.set(s);o.set(iv,16);o.set(ct,28);return o}
+async function dec(o,pw){if(o.length<45)throw new Error("short");return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:o.subarray(16,28)},await dkey(pw,o.subarray(0,16)),o.subarray(28)))}
+function strength(p){let pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/\d/.test(p))pool+=10;if(/[^\w]/.test(p))pool+=32;const b=p.length*Math.log2(pool||1);return[b,b<40?"weak":b<70?"mid":"strong"]}
+$("#cp").oninput=e=>{const[b,k]=strength(e.target.value);$("#pws").innerHTML=e.target.value?`<span class="tag ${k=="weak"?"no":k=="mid"?"wn":"ok"}">${tt(k)}</span> ~${Math.round(b)} bits`:""};
+const TE=new TextEncoder(),TD=new TextDecoder("utf-8",{fatal:true});
+const ACT={
+ enc:async(t,p)=>{if(!p)throw new Error(tt("needpw"));return b64(await enc(TE.encode(t),p))},
+ dec:async(t,p)=>{if(!p)throw new Error(tt("needpw"));try{return TD.decode(await dec(unb64(t),p))}catch(e){throw new Error(tt("wrongpw"))}},
+ sha256:t=>dg("SHA-256",TE.encode(t)),sha1:t=>dg("SHA-1",TE.encode(t)),md5:t=>md5(TE.encode(t)),
+ b64e:t=>b64(TE.encode(t)),b64d:t=>TD.decode(unb64(t)),hexe:t=>hx(TE.encode(t)),
+ hexd:t=>TD.decode(new Uint8Array((t.replace(/\s/g,"").match(/../g)||[]).map(x=>parseInt(x,16)))),
+ urle:t=>encodeURIComponent(t),urld:t=>decodeURIComponent(t),key:()=>hx(crypto.getRandomValues(new Uint8Array(32)))};
+$$("[data-a]").forEach(b=>b.onclick=async()=>{try{$("#co").textContent=await ACT[b.dataset.a]($("#ci").value,$("#cp").value)}catch(e){$("#co").textContent=tt("bad")+": "+e.message}});
+function dl(u,n){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u]));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+$("#fe").onchange=async e=>{const f=e.target.files[0],p=$("#cp").value;if(!f)return;try{if(!p)throw new Error(tt("needpw"));const u=await loadFile(f);if(u){dl(await enc(u,p),f.name+".nxl");$("#co").textContent="OK: "+f.name+".nxl"}}catch(x){$("#co").textContent=tt("bad")+": "+x.message}e.target.value=""};
+$("#fd").onchange=async e=>{const f=e.target.files[0],p=$("#cp").value;if(!f)return;try{if(!p)throw new Error(tt("needpw"));const u=await loadFile(f);if(u){let o;try{o=await dec(u,p)}catch(z){throw new Error(tt("wrongpw"))}dl(o,f.name.replace(/\.nxl$/,"")||"decrypted");$("#co").textContent="OK"}}catch(x){$("#co").textContent=tt("bad")+": "+x.message}e.target.value=""};
+
+/* ---------- Dev Lab ---------- */
+const DEV={
+ jf:t=>JSON.stringify(JSON.parse(t),null,2),jm:t=>JSON.stringify(JSON.parse(t)),
+ jwt:t=>{const p=t.trim().split(".");if(p.length<2)throw new Error("JWT");const d=x=>JSON.parse(TD.decode(unb64(x.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-x.length%4)%4)))),pl=d(p[1]);
+  return JSON.stringify(d(p[0]),null,2)+"\n"+JSON.stringify(pl,null,2)+(pl.exp?"\nexp: "+new Date(pl.exp*1000).toISOString():"")+"\n(signature NOT verified)"},
+ rg:t=>{const re=new RegExp($("#rx").value,$("#rf").value.includes("g")?$("#rf").value:$("#rf").value+"g"),m=[...t.matchAll(re)].slice(0,200);return m.length+" match(es)\n"+m.map(x=>x.index+": "+JSON.stringify(x[0])).join("\n")}};
+$$("[data-d]").forEach(b=>b.onclick=()=>{try{$("#do").textContent=DEV[b.dataset.d]($("#di").value)}catch(e){$("#do").textContent=tt("bad")+": "+e.message}});
+
+/* ---------- Network Lab ---------- */
+$("#dq").onclick=async()=>{const o=$("#no"),c=navigator.connection;let h=c?`Connection: ${c.effectiveType||"?"}, ${c.downlink||"?"} Mbps, RTT ${c.rtt||"?"} ms\n\n`:"";
+ if(!navigator.onLine){o.textContent=h+tt("offline");return}
+ try{const r=await fetch("https://cloudflare-dns.com/dns-query?name="+encodeURIComponent($("#dn").value.trim())+"&type="+$("#dt").value,{headers:{accept:"application/dns-json"}}),j=await r.json();
+  o.textContent=h+"Status: "+j.Status+"\n"+((j.Answer||[]).map(a=>a.name+"  TTL "+a.TTL+"  "+a.data).join("\n")||"—")}
+ catch(e){o.textContent=h+tt("bad")+": "+e.message}};
+
+/* ---------- init ---------- */
+$("#lang").onclick=()=>setLang(lang=="ar"?"en":"ar");
+setLang(lang);show(tabs.includes(location.hash.slice(1))?location.hash.slice(1):"file");
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
